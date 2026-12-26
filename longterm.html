@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Long-Term Skin Care | DermaRecovery AI</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f7f6fc;
+  color: #28243a;
+}
+
+header {
+  background: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: bold;
+  color: #7051ce;
+}
+
+header a {
+  text-decoration: none;
+  color: #6548c8;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+
+.welcome {
+  margin-bottom: 28px;
+}
+
+.welcome h1 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.welcome p {
+  color: #777;
+  line-height: 1.6;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 7px 25px #2221;
+}
+
+.card h2 {
+  font-size: 19px;
+  margin-bottom: 18px;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin: 15px 0 8px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+button {
+  border: none;
+  background: #7051ce;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+button:hover {
+  background: #5136a9;
+}
+
+.routine-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.routine-item input {
+  width: 18px;
+  height: 18px;
+  accent-color: #7051ce;
+}
+
+.routine-item label {
+  margin: 0;
+  font-weight: normal;
+  flex: 1;
+}
+
+.progress-bg {
+  height: 12px;
+  background: #eee9fa;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #7051ce;
+  transition: width .3s;
+}
+
+.progress-number {
+  color: #7051ce;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.entry {
+  border-bottom: 1px solid #eee;
+  padding: 13px 0;
+  line-height: 1.6;
+}
+
+.entry strong {
+  color: #7051ce;
+}
+
+.notice {
+  background: #fff8e9;
+  color: #80642c;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-top: 25px;
+}
+
+.empty {
+  color: #888;
+  font-size: 13px;
+}
+
+@media(max-width: 700px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome h1 {
+    font-size: 25px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">DermaRecovery AI</div>
+  <a href="index.html">← Back to Home</a>
+</header>
+
+<main class="container">
+
+  <section class="welcome">
+    <h1>Your Long-Term Skin Care Journey 🌿</h1>
+    <p>
+      Organise your routine, record your daily experience
+      and keep track of your personal skincare journey.
+    </p>
+  </section>
+
+  <div class="grid">
+
+    <!-- PERSONAL PROFILE -->
+    <section class="card">
+      <h2>👤 Personal Care Profile</h2>
+
+      <label for="username">Your Name</label>
+      <input id="username" type="text" placeholder="Enter your name">
+
+      <label for="skinType">Skin Type (self-selected)</label>
+      <select id="skinType">
+        <option>Not sure</option>
+        <option>Dry</option>
+        <option>Oily</option>
+        <option>Combination</option>
+        <option>Normal</option>
+        <option>Sensitive</option>
+      </select>
+
+      <label for="goal">Your Skincare Goal</label>
+      <select id="goal">
+        <option>General skincare organisation</option>
+        <option>Track the appearance of dark spots</option>
+        <option>Track post-acne marks</option>
+        <option>Monitor skin comfort</option>
+        <option>Record post-procedure care</option>
+      </select>
+
+      <button onclick="saveProfile()">Save Profile</button>
+      <p id="profileMessage" class="empty"></p>
+    </section>
+
+    <!-- DAILY PROGRESS -->
+    <section class="card">
+      <h2>📊 Daily Routine Progress</h2>
+
+      <div class="progress-number" id="progressNumber">0%</div>
+      <p class="empty">Today's routine completion</p>
+
+      <div class="progress-bg">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <p id="progressText">0 of 6 tasks completed</p>
+
+      <button onclick="resetRoutine()">Reset Today's Checklist</button>
+    </section>
+
+    <!-- MORNING ROUTINE -->
+    <section class="card">
+      <h2>☀️ Morning Routine</h2>
+
+      <div class="routine-item">
+        <input type="checkbox" class="task">
+        <label>Morning skincare step 1</label>
+      </div>
+
+      <div class="routine-item">
+        <input type="checkbox" class="task">
+        <label>Morning skincare step 2</label>
+      </div>
+
+      <div class="routine-item">
+        <input type="checkbox" class="task">
+        <label>Sun protection step, if appropriate</label>
+      </div>
+
+      <p class="empty">
+        Follow your own approved skincare plan.
+      </p>
+    </section>
+
+    <!-- NIGHT ROUTINE -->
+    <section class="card">
+      <h2>🌙 Night Routine</h2>
+
+      <div class="routine-item">
+        <input type="checkbox" class="task">
+        <label>Evening cleansing step</label>
+      </div>
+
+      <div class="routine-item">
+        <input type="checkbox" class="task">
+        <label>Night skincare step 1</label>
+      </div>
+
+      <div class="routine-item">
+        <input type="checkbox" class="task">
+        <label>Night skincare step 2</label>
+      </div>
+
+      <p class="empty">
+        These are editable concept checklist items,
+        not medical treatment instructions.
+      </p>
+    </section>
+
+    <!-- JOURNAL -->
+    <section class="card">
+      <h2>📝 Daily Skin Journal</h2>
+
+      <label for="journalDate">Date</label>
+      <input type="date" id="journalDate">
+
+      <label for="skinFeeling">How did your skin feel?</label>
+      <select id="skinFeeling">
+        <option>Comfortable</option>
+        <option>Dry</option>
+        <option>Oily</option>
+        <option>Itchy</option>
+        <option>Red or irritated</option>
+        <option>Other</option>
+      </select>
+
+      <label for="journalNote">Your Notes</label>
+      <textarea id="journalNote"
+        placeholder="Write about your daily skincare experience..."></textarea>
+
+      <button onclick="saveJournal()">Save Journal Entry</button>
+      <p id="journalMessage" class="empty"></p>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="card">
+      <h2>📅 Your Progress History</h2>
+      <div id="history">
+        <p class="empty">No journal entries yet.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="notice">
+    <strong>Important:</strong> This dashboard is a concept
+    prototype for skincare organisation and self-reported
+    progress tracking. It does not diagnose skin conditions,
+    prescribe ingredients or guarantee treatment outcomes.
+    Follow qualified professional guidance, especially
+    after a dermatological procedure.
+  </div>
+
+</main>
+
+<script>
+const tasks = document.querySelectorAll(".task");
+
+function updateProgress() {
+  const completed = [...tasks].filter(task => task.checked).length;
+  const percentage = Math.round((completed / tasks.length) * 100);
+
+  document.getElementById("progressNumber").innerText =
+    percentage + "%";
+
+  document.getElementById("progressFill").style.width =
+    percentage + "%";
+
+  document.getElementById("progressText").innerText =
+    completed + " of " + tasks.length + " tasks completed";
+
+  localStorage.setItem(
+    "dermaTasks",
+    JSON.stringify([...tasks].map(task => task.checked))
+  );
+}
+
+tasks.forEach(task => {
+  task.addEventListener("change", updateProgress);
+});
+
+function resetRoutine() {
+  tasks.forEach(task => task.checked = false);
+  updateProgress();
+}
+
+function saveProfile() {
+  const profile = {
+    name: document.getElementById("username").value,
+    skinType: document.getElementById("skinType").value,
+    goal: document.getElementById("goal").value
+  };
+
+  localStorage.setItem("dermaProfile", JSON.stringify(profile));
+
+  document.getElementById("profileMessage").innerText =
+    "Profile saved successfully!";
+}
+
+function loadProfile() {
+  const saved = JSON.parse(
+    localStorage.getItem("dermaProfile") || "null"
+  );
+
+  if (saved) {
+    document.getElementById("username").value = saved.name;
+    document.getElementById("skinType").value = saved.skinType;
+    document.getElementById("goal").value = saved.goal;
+  }
+}
+
+function saveJournal() {
+  const date = document.getElementById("journalDate").value;
+  const feeling = document.getElementById("skinFeeling").value;
+  const note = document.getElementById("journalNote").value.trim();
+
+  if (!date) {
+    alert("Please select a date.");
+    return;
+  }
+
+  const entries = JSON.parse(
+    localStorage.getItem("dermaJournal") || "[]"
+  );
+
+  entries.unshift({
+    date: date,
+    feeling: feeling,
+    note: note
+  });
+
+  localStorage.setItem("dermaJournal", JSON.stringify(entries));
+
+  document.getElementById("journalNote").value = "";
+
+  document.getElementById("journalMessage").innerText =
+    "Journal entry saved successfully!";
+
+  showHistory();
+}
+
+function showHistory() {
+  const entries = JSON.parse(
+    localStorage.getItem("dermaJournal") || "[]"
+  );
+
+  const history = document.getElementById("history");
+
+  if (entries.length === 0) {
+    history.innerHTML =
+      '<p class="empty">No journal entries yet.</p>';
+    return;
+  }
+
+  history.innerHTML = entries.map(entry => `
+    <div class="entry">
+      <strong>${escapeHTML(entry.date)}</strong><br>
+      Skin feeling: ${escapeHTML(entry.feeling)}<br>
+      ${escapeHTML(entry.note)}
+    </div>
+  `).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function loadRoutine() {
+  const saved = JSON.parse(
+    localStorage.getItem("dermaTasks") || "null"
+  );
+
+  if (saved && saved.length === tasks.length) {
+    tasks.forEach((task, index) => {
+      task.checked = saved[index];
+    });
+  }
+
+  updateProgress();
+}
+
+document.getElementById("journalDate").value =
+  new Date().toISOString().split("T")[0];
+
+loadProfile();
+loadRoutine();
+showHistory();
+</script>
+
+</body>
+</html>

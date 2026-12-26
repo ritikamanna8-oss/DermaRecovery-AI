@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instant Appearance | DermaRecovery AI</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #f7f6fc;
+  color: #25243a;
+}
+
+header {
+  background: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: bold;
+  color: #7051ce;
+}
+
+header a {
+  text-decoration: none;
+  color: #6548c8;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 1050px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.heading {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.heading h1 {
+  font-size: 34px;
+  margin-bottom: 12px;
+}
+
+.heading p {
+  color: #777;
+  line-height: 1.6;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+.panel, .preview {
+  background: white;
+  padding: 28px;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px #2221;
+}
+
+h2 {
+  font-size: 19px;
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  margin: 20px 0 10px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  background: white;
+  font-size: 14px;
+}
+
+.tones {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tone {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  border: 3px solid white;
+  outline: 1px solid #ddd;
+  cursor: pointer;
+}
+
+.tone.selected {
+  outline: 3px solid #7252cf;
+}
+
+button {
+  background: #7051ce;
+  color: white;
+  border: none;
+  padding: 13px 20px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 22px;
+}
+
+button:hover {
+  background: #5136a9;
+}
+
+.preview-box {
+  background: #f5f1ff;
+  border-radius: 15px;
+  padding: 25px;
+  text-align: center;
+  margin: 15px 0;
+}
+
+.skin-preview {
+  width: 155px;
+  height: 155px;
+  border-radius: 50%;
+  margin: 10px auto 20px;
+  background: #c58c68;
+  border: 8px solid white;
+  box-shadow: 0 5px 18px #0002;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.shade {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  margin: 12px auto;
+  background: #c58c68;
+  border: 4px solid white;
+  box-shadow: 0 3px 12px #0002;
+}
+
+.result {
+  color: #6044bd;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.small {
+  color: #888;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 15px;
+}
+
+.notice {
+  margin-top: 25px;
+  background: #fff8e9;
+  padding: 16px;
+  border-radius: 10px;
+  color: #80642c;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media(max-width: 700px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .heading h1 {
+    font-size: 27px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">DermaRecovery AI</div>
+  <a href="index.html">← Back to Home</a>
+</header>
+
+<div class="container">
+
+  <div class="heading">
+    <h1>Instant Appearance Studio</h1>
+    <p>
+      Explore cosmetic shade matching and a simulated
+      appearance preview.
+    </p>
+  </div>
+
+  <div class="layout">
+
+    <div class="panel">
+      <h2>Personalise Your Preview</h2>
+
+      <label>1. Select Your Skin Tone</label>
+
+      <div class="tones">
+        <button class="tone selected"
+          style="background:#f5d0b0"
+          data-tone="#f5d0b0"
+          aria-label="Light skin tone"></button>
+
+        <button class="tone"
+          style="background:#dfae88"
+          data-tone="#dfae88"
+          aria-label="Light-medium skin tone"></button>
+
+        <button class="tone"
+          style="background:#c58c68"
+          data-tone="#c58c68"
+          aria-label="Medium skin tone"></button>
+
+        <button class="tone"
+          style="background:#965d43"
+          data-tone="#965d43"
+          aria-label="Deep-medium skin tone"></button>
+
+        <button class="tone"
+          style="background:#633c2e"
+          data-tone="#633c2e"
+          aria-label="Deep skin tone"></button>
+      </div>
+
+      <label for="concern">2. Select Your Concern</label>
+
+      <select id="concern">
+        <option value="Dark spots">Dark spots</option>
+        <option value="Post-acne marks">Post-acne marks</option>
+        <option value="Uneven skin tone">Uneven skin tone</option>
+        <option value="Visible scars">Visible scars</option>
+      </select>
+
+      <label for="coverage">3. Choose Coverage Level</label>
+
+      <select id="coverage">
+        <option value="Light">Light coverage</option>
+        <option value="Medium">Medium coverage</option>
+        <option value="Full">Full coverage</option>
+      </select>
+
+      <button onclick="generatePreview()">
+        Generate Shade Preview
+      </button>
+
+      <p class="small">
+        This is a concept-based cosmetic simulation,
+        not a real skin scan or AI diagnosis.
+      </p>
+    </div>
+
+    <div class="preview">
+      <h2>Your Appearance Preview</h2>
+
+      <div class="preview-box">
+        <div class="skin-preview" id="skinPreview">
+          Preview
+        </div>
+
+        <h3 id="previewTitle">Your selected skin tone</h3>
+
+        <p class="small" id="previewText">
+          Select your preferences and generate a preview.
+        </p>
+      </div>
+
+      <h3 style="text-align:center">Suggested Cosmetic Shade</h3>
+
+      <div class="shade" id="shadePreview"></div>
+
+      <p class="result" id="shadeName" style="text-align:center">
+        Awaiting selection
+      </p>
+
+      <p class="small" id="coverageResult" style="text-align:center">
+        Your coverage preview will appear here.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="notice">
+    <strong>Safety note:</strong>
+    This is a visual concept demonstration only.
+    It does not identify skin conditions or recommend
+    medical treatment. Avoid applying cosmetics to
+    open wounds or healing skin unless a qualified
+    professional confirms it is appropriate.
+  </div>
+
+</div>
+
+<script>
+let selectedTone = "#f5d0b0";
+
+const toneButtons = document.querySelectorAll(".tone");
+
+toneButtons.forEach(button => {
+  button.addEventListener("click", function() {
+    toneButtons.forEach(item => item.classList.remove("selected"));
+
+    this.classList.add("selected");
+    selectedTone = this.dataset.tone;
+  });
+});
+
+function generatePreview() {
+  const concern = document.getElementById("concern").value;
+  const coverage = document.getElementById("coverage").value;
+
+  document.getElementById("skinPreview").style.background = selectedTone;
+  document.getElementById("shadePreview").style.background = selectedTone;
+
+  document.getElementById("previewTitle").innerText =
+    "Selected: " + concern;
+
+  document.getElementById("previewText").innerText =
+    "A simulated cosmetic appearance preview based on your selections.";
+
+  document.getElementById("shadeName").innerText =
+    "Selected tone: " + selectedTone.toUpperCase();
+
+  document.getElementById("coverageResult").innerText =
+    "Coverage preference: " + coverage;
+
+}
+</script>
+
+</body>
+</html>
