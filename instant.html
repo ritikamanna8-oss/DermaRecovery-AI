@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -95,23 +94,74 @@ select {
   font-size: 14px;
 }
 
-.tones {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
+.scan-box {
+  background: #f5f1ff;
+  border: 1px dashed #b9a8ec;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
 }
 
-.tone {
-  width: 43px;
-  height: 43px;
+.scan-status {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.scan-box button {
+  margin: 14px 4px 0;
+}
+
+.scan-box button:disabled {
+  background: #bbb5d3;
+  cursor: not-allowed;
+}
+
+.scan-result {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.scan-swatch {
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
-  border: 3px solid white;
-  outline: 1px solid #ddd;
-  cursor: pointer;
+  margin: 0 auto 8px;
+  border: 4px solid white;
+  box-shadow: 0 3px 12px #0002;
 }
 
-.tone.selected {
-  outline: 3px solid #7252cf;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.actions button {
+  flex: 1;
+}
+
+.actions button:disabled {
+  background: #bbb5d3;
+  cursor: wait;
+}
+
+.skin-preview {
+  position: relative;
+}
+
+.spot {
+  position: absolute;
+  top: 30px;
+  left: 38px;
+  width: 18px;
+  height: 15px;
+  border-radius: 50%;
+  background: #3a140acc;
+  transition: opacity 1.5s;
+}
+
+.spot.covered {
+  opacity: 0;
 }
 
 button {
@@ -219,33 +269,27 @@ button:hover {
     <div class="panel">
       <h2>Personalise Your Preview</h2>
 
-      <label>1. Select Your Skin Tone</label>
+      <label>1. Scan Your Skin Tone</label>
 
-      <div class="tones">
-        <button class="tone selected"
-          style="background:#f5d0b0"
-          data-tone="#f5d0b0"
-          aria-label="Light skin tone"></button>
+      <div class="scan-box">
+        <p class="scan-status" id="scanStatus" aria-live="polite">
+          Connect to the skin tone detection device.
+        </p>
 
-        <button class="tone"
-          style="background:#dfae88"
-          data-tone="#dfae88"
-          aria-label="Light-medium skin tone"></button>
+        <button type="button" id="connectBtn" onclick="connectDevice()">
+          Connect to Device
+        </button>
 
-        <button class="tone"
-          style="background:#c58c68"
-          data-tone="#c58c68"
-          aria-label="Medium skin tone"></button>
+        <button type="button" id="startBtn" onclick="startScan()" disabled>
+          Start
+        </button>
 
-        <button class="tone"
-          style="background:#965d43"
-          data-tone="#965d43"
-          aria-label="Deep-medium skin tone"></button>
+        <div class="scan-result" id="scanResult" aria-live="polite" hidden>
+          <div class="scan-swatch" id="scanSwatch"></div>
+          <strong id="scanName"></strong>
+        </div>
 
-        <button class="tone"
-          style="background:#633c2e"
-          data-tone="#633c2e"
-          aria-label="Deep skin tone"></button>
+        <p class="small">Demo mode: the device connection and reading are simulated.</p>
       </div>
 
       <label for="concern">2. Select Your Concern</label>
@@ -255,20 +299,18 @@ button:hover {
         <option value="Post-acne marks">Post-acne marks</option>
         <option value="Uneven skin tone">Uneven skin tone</option>
         <option value="Visible scars">Visible scars</option>
-        <option value="Visible scars">hyper pigmentation on face</option>
+        <option value="Hyperpigmentation on face">hyper pigmentation on face</option>
       </select>
 
-      <label for="coverage">3. Choose Coverage Level</label>
+      <div class="actions">
+        <button type="button" onclick="generatePreview()">
+          Generate Shade Preview
+        </button>
 
-      <select id="coverage">
-        <option value="Light">Light coverage</option>
-        <option value="Medium">Medium coverage</option>
-        <option value="Full">Full coverage</option>
-      </select>
-
-      <button onclick="generatePreview()">
-        Generate Shade Preview
-      </button>
+        <button type="button" id="sendBtn" onclick="sendCoverage()">
+          Send AI Makeup Coverage
+        </button>
+      </div>
 
       <p class="small">
         This is a concept-based cosmetic simulation,
@@ -318,23 +360,68 @@ button:hover {
 </div>
 
 <script>
-let selectedTone = "#f5d0b0";
+let selectedTone = null;
 
-const toneButtons = document.querySelectorAll(".tone");
+const skinTones = [
+  ["Light", "#f5d0b0"],
+  ["Light-medium", "#dfae88"],
+  ["Medium", "#c58c68"],
+  ["Deep-medium", "#965d43"],
+  ["Deep", "#633c2e"]
+];
 
-toneButtons.forEach(button => {
-  button.addEventListener("click", function() {
-    toneButtons.forEach(item => item.classList.remove("selected"));
+function connectDevice() {
+  const status = document.getElementById("scanStatus");
+  const connectBtn = document.getElementById("connectBtn");
 
-    this.classList.add("selected");
-    selectedTone = this.dataset.tone;
-  });
-});
+  connectBtn.disabled = true;
+  status.innerText = "Connecting to device...";
+
+  setTimeout(function() {
+    connectBtn.innerText = "Device Connected ✓";
+    document.getElementById("startBtn").disabled = false;
+    status.innerText =
+      "Place the device on clean, unbroken skin, then press the Start button.";
+  }, 1500);
+}
+
+function startScan() {
+  const status = document.getElementById("scanStatus");
+  const startBtn = document.getElementById("startBtn");
+  const result = document.getElementById("scanResult");
+
+  startBtn.disabled = true;
+  result.hidden = true;
+  selectedTone = null;
+  status.innerText = "Scanning... hold the device still.";
+
+  setTimeout(function() {
+    const [name, colour] =
+      skinTones[Math.floor(Math.random() * skinTones.length)];
+
+    selectedTone = colour;
+    document.getElementById("scanSwatch").style.background = colour;
+    document.getElementById("scanName").innerText =
+      "Detected tone: " + name + " (" + colour.toUpperCase() + ")";
+
+    result.hidden = false;
+    status.innerText = "Scan complete.";
+    startBtn.innerText = "Start Again";
+    startBtn.disabled = false;
+  }, 2500);
+}
 
 function generatePreview() {
-  const concern = document.getElementById("concern").value;
-  const coverage = document.getElementById("coverage").value;
+  if (!selectedTone) {
+    document.getElementById("shadeName").innerText =
+      "Please scan your skin tone first";
+    return;
+  }
 
+  const concern = document.getElementById("concern").value;
+
+  document.getElementById("skinPreview").innerHTML =
+    'Preview<span class="spot" id="spot"></span>';
   document.getElementById("skinPreview").style.background = selectedTone;
   document.getElementById("shadePreview").style.background = selectedTone;
 
@@ -348,8 +435,45 @@ function generatePreview() {
     "Selected tone: " + selectedTone.toUpperCase();
 
   document.getElementById("coverageResult").innerText =
-    "Coverage preference: " + coverage;
+    "Press Send AI Makeup Coverage to hide the spot.";
 
+}
+
+const coveragePlans = {
+  "Dark spots": ["Medium",
+    "Dab {corrector} corrector on each spot, then matching concealer."],
+  "Post-acne marks": ["Medium",
+    "Use green corrector on red marks or {corrector} on brown marks, then pat on non-comedogenic concealer."],
+  "Uneven skin tone": ["Light",
+    "Blend a skin tint or light foundation evenly over the face."],
+  "Visible scars": ["Full",
+    "Press on thin layers of camouflage concealer and set with powder. Use on fully healed skin only."],
+  "Hyperpigmentation on face": ["Medium to full",
+    "Apply {corrector} corrector to darker patches, then foundation. Wear sunscreen daily."]
+};
+
+function sendCoverage() {
+  generatePreview();
+  if (!selectedTone) return;
+
+  const concern = document.getElementById("concern").value;
+  const corrector =
+    ["#965d43", "#633c2e"].includes(selectedTone) ? "orange" : "peach";
+  const [level, steps] = coveragePlans[concern];
+  const sendBtn = document.getElementById("sendBtn");
+  const output = document.getElementById("coverageResult");
+
+  sendBtn.disabled = true;
+  output.innerText = "Sending coverage to device...";
+
+  setTimeout(function() {
+    document.getElementById("spot").classList.add("covered");
+    output.innerText =
+      level + " coverage sent to device.\n" +
+      steps.replace("{corrector}", corrector) +
+      "\n(Demo: preset by concern, not real AI.)";
+    sendBtn.disabled = false;
+  }, 1500);
 }
 </script>
 
