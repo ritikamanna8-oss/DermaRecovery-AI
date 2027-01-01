@@ -391,5 +391,99 @@ function clearLog() {
 }
 </script>
 
+<script>
+// Front end only. Never put API keys or access codes in this file.
+const API = 'https://dispenser-api-production.up.railway.app';
+const card = document.getElementById('mode').closest('section');
+const $ = id => document.getElementById(id);
+const select = (id, label, list) => `<label for="${id}">${label}</label><select id="${id}">${list.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`;
+const check = (id, label) => `<label><input type="checkbox" id="${id}"> ${label}</label>`;
+
+card.innerHTML = `<h2>🎛️ AI Dispensing Plan</h2>
+${select('mode', 'Mode', [['instant', 'Instant cover'], ['skincare', 'Long-term care']])}
+${select('markType', 'Mark type', [['brown', 'Brown or dark mark'], ['red', 'Red mark'], ['pale', 'Scar']])}
+${select('skinType', 'Skin type', [['Normal', 'Normal'], ['Dry', 'Dry'], ['Oily', 'Oily'], ['Sensitive', 'Sensitive']])}
+<label for="photo">Scan bare skin (camera, even daylight)</label><input id="photo" type="file" accept="image/*" capture="environment"><p id="swatch"></p>
+<label for="area">Mark area (cm²)</label><input id="area" type="number" min="0.25" max="50" step="0.25" value="4">
+${select('time', 'Routine', [['am', 'Morning'], ['pm', 'Night']])}
+${check('full', 'Foundation on full face')}${check('intact', 'Skin is not broken or irritated')}${check('patch', 'I patch tested these products')}${check('preg', 'Pregnant or breastfeeding')}
+<label for="code">Access code (turns AI on)</label><input id="code" type="password" autocomplete="off">
+<button id="dispenseButton" ${connected ? '' : 'disabled'}>Calculate Amounts</button>
+<button id="applied" hidden>Mark as Applied</button> <button id="refilled">Cartridges Refilled</button>
+<div class="output"><h3 id="outputTitle">Waiting for device</h3><p id="outputText" style="white-space:pre-line;font-size:13px;line-height:1.7"></p><p id="totals"></p></div>
+<h3>Skincare reminders</h3><label for="amT">Morning</label><input id="amT" type="time" value="08:00"><label for="pmT">Night</label><input id="pmT" type="time" value="21:00"><button id="remind">Add to Calendar</button>`;
+
+let scan = null, last = null;
+const read = () => { try { return JSON.parse(localStorage.getItem('derma-use')) || { used: {}, days: {} }; } catch { return { used: {}, days: {} }; } };
+const save = s => { try { localStorage.setItem('derma-use', JSON.stringify(s)); } catch {} };
+const today = () => new Date().toLocaleDateString('en-CA');
+const showTotals = () => { $('totals').innerText = `Applied today: ${(read().days[today()] || 0).toFixed(1)} µL`; };
+showTotals();
+
+// The photo stays on this device. Only the averaged colour of its centre is sent.
+$('photo').onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 40;
+  const ctx = canvas.getContext('2d'), side = Math.min(img.width, img.height) * 0.2;
+  ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 40, 40);
+  const d = ctx.getImageData(0, 0, 40, 40).data, sum = [0, 0, 0];
+  for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += d[i + k];
+  const [r, g, b] = sum.map(v => Math.round(v / 1600));
+  scan = { r, g, b };
+  $('swatch').innerHTML = `<span style="display:inline-block;width:36px;height:36px;border-radius:50%;background:rgb(${r},${g},${b})"></span> Scanned colour`;
+};
+
+$('dispenseButton').onclick = async () => {
+  if (!connected) return;
+  const title = $('outputTitle'), out = $('outputText');
+  $('applied').hidden = true;
+  out.innerText = '';
+  if ($('mode').value === 'instant' && !scan) { title.innerText = 'Scan your skin first'; return; }
+  title.innerText = 'Calculating...';
+  try {
+    const r = await fetch(API + '/api/plan', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-access-code': $('code').value },
+      body: JSON.stringify({
+        mode: $('mode').value, markType: $('markType').value, skinType: $('skinType').value,
+        scan, spotAreaCm2: Number($('area').value), fullFace: $('full').checked,
+        time: $('time').value, day: new Date().getDay(), brokenSkin: !$('intact').checked,
+        patchTested: $('patch').checked, pregnant: $('preg').checked, used: read().used
+      })
+    });
+    const p = await r.json();
+    if (!r.ok) throw new Error(p.error);
+    title.innerText = (p.source === 'ai' ? 'AI-adjusted plan' : 'Rule-based plan') + ' (simulation)';
+    out.innerText = [
+      p.skinTone && `Skin tone: ${p.skinTone.name}`,
+      ...p.items.map(i => `${i.id} ${i.product}: ${i.status === 'refill' ? 'REFILL NEEDED' : i.microlitres + ' µL'}`),
+      `Total: ${p.totalMicrolitres || 0} µL`, p.explanation, ...p.manualSteps, ...p.warnings
+    ].filter(Boolean).join('\n');
+    last = p;
+    $('applied').hidden = !p.totalMicrolitres;
+    addLog('Dispensing plan received.');
+  } catch (e) {
+    title.innerText = 'Could not get a plan';
+    out.innerText = e.message;
+  }
+};
+
+$('applied').onclick = () => {
+  const s = read();
+  for (const i of last.items) s.used[i.id] = (s.used[i.id] || 0) + i.microlitres;
+  s.days[today()] = (s.days[today()] || 0) + last.totalMicrolitres;
+  save(s); showTotals();
+  $('applied').hidden = true;
+  addLog('Amounts recorded as applied.');
+};
+$('refilled').onclick = () => { const s = read(); s.used = {}; save(s); addLog('Cartridges marked as refilled.'); };
+$('remind').onclick = () => {
+  const actives = $('patch').checked && !$('preg').checked ? 1 : 0;
+  location.href = `${API}/reminders.ics?am=${$('amT').value}&pm=${$('pmT').value}&actives=${actives}`;
+};
+</script>
 </body>
 </html>
